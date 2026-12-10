@@ -1,0 +1,22 @@
+{
+  "name": "vbo-help",
+  "version": "0.1.0",
+  "description": "Search and read the VBO Tickets help center: how-to guides for the VBO Tickets ticketing platform and its Event Manager.",
+  "author": {
+    "name": "VBO Tickets",
+    "url": "https://vbotickets.com"
+  },
+  "homepage": "https://help.vbotickets.com",
+  "repository": "https://github.com/VBOTickets/plugins",
+  "license": "MIT",
+  "keywords": [
+    "vbo-tickets",
+    "ticketing",
+    "events",
+    "help-center",
+    "documentation",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}
