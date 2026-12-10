@@ -12,9 +12,13 @@
 //   .claude-plugin/marketplace.json             Claude Code catalog
 //   .agents/plugins/marketplace.json            Codex catalog
 //
+// and packs the ChatGPT submission ZIP (scripts/openai.mjs).
+//
 // Usage:
-//   node scripts/plugins.mjs sync    rewrite the generated files
-//   node scripts/plugins.mjs check   fail if a source is invalid or a generated file is stale (CI)
+//   node scripts/plugins.mjs sync          rewrite the generated files
+//   node scripts/plugins.mjs check         fail if a source is invalid or a generated file is stale (CI);
+//                                          lists what a ChatGPT submission still needs
+//   node scripts/plugins.mjs pack <name>   write dist/<name>-<version>-chatgpt.zip, or list what's missing
 //
 // No dependencies: Node 22+ only.
 
@@ -22,6 +26,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkOpenAi, OPENAI, submissionFiles, zip } from "./openai.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGINS_DIR = "plugins";
@@ -215,6 +220,14 @@ function clientManifest(plugin) {
 	return out;
 }
 
+/** Codex reads its listing from a root `interface`: the same one ChatGPT uses. */
+function codexManifest(plugin) {
+	const out = clientManifest(plugin);
+	const ui = plugin.manifest.extensions?.[OPENAI]?.interface;
+	if (ui) out.interface = ui;
+	return out;
+}
+
 const categoryOf = (manifest) => manifest.extensions?.[EXTENSION_KEY]?.category ?? DEFAULT_CATEGORY;
 
 function claudeMarketplace(plugins) {
@@ -253,7 +266,7 @@ function generatedFiles(plugins) {
 	for (const plugin of plugins) {
 		const base = join(ROOT, plugin.path);
 		files.set(join(base, ".claude-plugin", "plugin.json"), clientManifest(plugin));
-		files.set(join(base, ".codex-plugin", "plugin.json"), clientManifest(plugin));
+		files.set(join(base, ".codex-plugin", "plugin.json"), codexManifest(plugin));
 		if (plugin.mcp) {
 			const servers = Object.fromEntries(
 				Object.entries(plugin.mcp.mcpServers).map(([id, server]) => [id, clientServer(server)]),
@@ -295,16 +308,47 @@ async function loadPlugins() {
 	return plugins;
 }
 
-const mode = process.argv[2];
-if (mode !== "sync" && mode !== "check") {
-	console.error("usage: node scripts/plugins.mjs <sync|check>");
+const [mode, packName] = process.argv.slice(2);
+if (!["sync", "check", "pack"].includes(mode) || (mode === "pack" && !packName)) {
+	console.error("usage: node scripts/plugins.mjs <sync|check|pack <name>>");
 	process.exit(2);
 }
 
 const plugins = await loadPlugins();
+
+// ChatGPT submission rules: wrong values fail everywhere, gaps only fail `pack`.
+const openaiMissing = new Map();
+for (const plugin of plugins) {
+	if (mode === "pack" && plugin.manifest.name !== packName) continue;
+	const result = await checkOpenAi(join(ROOT, plugin.path), plugin.manifest, plugin.mcp, ROOT);
+	errors.push(...result.errors);
+	openaiMissing.set(plugin.manifest.name, result.missing);
+}
+
 if (errors.length > 0) {
 	console.error(errors.map((e) => `✗ ${e}`).join("\n"));
 	process.exit(1);
+}
+
+if (mode === "pack") {
+	const plugin = plugins.find((p) => p.manifest.name === packName);
+	if (!plugin) {
+		console.error(`✗ no plugin named "${packName}" in ${PLUGINS_DIR}/`);
+		process.exit(1);
+	}
+	const missing = openaiMissing.get(packName);
+	if (missing.length > 0) {
+		console.error(`✗ ${packName} isn't ready for ChatGPT yet:\n${missing.map((m) => `  - ${m}`).join("\n")}`);
+		process.exit(1);
+	}
+	const dir = join(ROOT, plugin.path);
+	const names = await submissionFiles(dir);
+	const entries = await Promise.all(names.map(async (name) => ({ name, data: await readFile(join(dir, name)) })));
+	const out = join(ROOT, "dist", `${packName}-${plugin.manifest.version}-chatgpt.zip`);
+	await mkdir(dirname(out), { recursive: true });
+	await writeFile(out, zip(entries));
+	console.log(`✓ wrote ${relative(ROOT, out)} (${names.length} files):\n${names.map((n) => `  ${n}`).join("\n")}`);
+	process.exit(0);
 }
 
 const stale = [];
@@ -326,3 +370,8 @@ if (stale.length > 0) {
 	process.exit(1);
 }
 console.log(`✓ ${plugins.length} plugin(s): ${plugins.map((p) => `${p.manifest.name}@${p.manifest.version}`).join(", ")}`);
+for (const [name, missing] of openaiMissing) {
+	if (missing.length > 0) {
+		console.log(`· ${name}: ChatGPT submission still needs (node scripts/plugins.mjs pack ${name}):\n${missing.map((m) => `    - ${m}`).join("\n")}`);
+	}
+}

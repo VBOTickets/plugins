@@ -3,7 +3,25 @@
   "mcpServers": {
     "vbo-help": {
       "type": "streamable-http",
-      "url": "https://help.vbotickets.com/mcp"
+      "url": "https://help.vbotickets.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://help.vbotickets.com/api/auth/oauth2/authorize",
+            "tokenUrl": "https://help.vbotickets.com/api/auth/oauth2/token",
+            "registrationUrl": "https://help.vbotickets.com/api/auth/oauth2/register",
+            "client": {
+              "mode": "dcr"
+            },
+            "defaultScopes": [
+              "help:read",
+              "offline_access"
+            ],
+            "resource": "https://help.vbotickets.com/mcp"
+          }
+        }
+      }
     }
   }
 }

@@ -21,6 +21,82 @@
   "extensions": {
     "com.vbotickets.plugins": {
       "category": "Productivity"
+    },
+    "com.openai": {
+      "interface": {
+        "displayName": "VBO Tickets Help",
+        "shortDescription": "Search VBO Tickets help docs",
+        "longDescription": "Get answers about running your box office on VBO Tickets, straight from the official VBO Tickets help center.\n\nAsk how to set up events and performances, seating charts, ticket types and pricing, promo codes, season tickets and subscriptions, orders, refunds and exchanges, reports, and the rest of the Event Manager. VBO Tickets Help searches the help center, reads the relevant articles in full, and answers with the steps and screen names the articles use, linking each source so you can check the details.\n\nSign in with your VBO Tickets Event Manager account. VBO Tickets Help only reads documentation: it can't see or change your events, orders, patrons or settings.",
+        "developerName": "VBO Tickets, Inc.",
+        "category": "Productivity",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://www.vbotickets.com",
+        "supportURL": "https://help.vbotickets.com",
+        "privacyPolicyURL": "https://www.vbotickets.com/privacy-policy",
+        "termsOfServiceURL": "https://www.vbotickets.com/terms-of-use",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "How do I refund an order in VBO Tickets?",
+          "How do I set up season tickets?",
+          "How do promo codes work in VBO Tickets?"
+        ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "How-to question answered from a searched and read article",
+              "prompt": "How do I refund an order in VBO Tickets?",
+              "tools_triggered": "search_help_center, get_help_center_article",
+              "expected_behavior": "Searches the help center for refunds, reads the most relevant article, and gives the refund steps in order using the article's screen and button names, ending with a link to the article."
+            },
+            {
+              "description": "Setup question about a product feature",
+              "prompt": "Walk me through setting up season tickets for our theater.",
+              "tools_triggered": "search_help_center, get_help_center_article",
+              "expected_behavior": "Finds and reads the help center article(s) on season tickets or subscriptions and explains the setup steps from them, linking each article used."
+            },
+            {
+              "description": "Overview of what the help center covers",
+              "prompt": "What topics does the VBO Tickets help center cover?",
+              "tools_triggered": "list_help_center_articles",
+              "expected_behavior": "Lists the help center's sections and representative articles from the table of contents, without inventing topics that aren't there."
+            },
+            {
+              "description": "Question about reporting",
+              "prompt": "Which sales reports can I run in VBO Tickets, and how do I export one?",
+              "tools_triggered": "search_help_center, get_help_center_article",
+              "expected_behavior": "Searches for reports, reads the relevant article(s), names the reports they describe and the export steps, and links each article used."
+            },
+            {
+              "description": "Follow-up that needs a second search",
+              "prompt": "How do I create a promo code, and can I limit it to one performance?",
+              "tools_triggered": "search_help_center, get_help_center_article",
+              "expected_behavior": "Searches for promo codes, reads the article, explains how to create one and whether it can be limited to a performance, as the article states, and says so if the article doesn't cover the limit."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated general question",
+              "prompt": "What's a good recipe for banana bread?"
+            },
+            {
+              "description": "Another company's ticketing product",
+              "prompt": "How do I issue a refund in Ticketmaster?"
+            },
+            {
+              "description": "Request to change account data, which the tools can't do",
+              "prompt": "Cancel order 12345 in my VBO account for me."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release: search and read the VBO Tickets help center."
+      }
     }
   }
 }

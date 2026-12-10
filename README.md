@@ -39,7 +39,7 @@ https://help.vbotickets.com/mcp
 ```
 
 - **Claude:** Settings → Connectors → Add custom connector.
-- **ChatGPT:** Settings → Apps → Advanced → Developer mode, then create an app with the URL.
+- **ChatGPT:** at [chatgpt.com/plugins](https://chatgpt.com/plugins), click **+** → **Add custom MCP server**, paste the URL, choose **OAuth**, then **Create as a plugin**. A directory listing is on the way.
 
 ### Any other MCP client
 
@@ -90,6 +90,41 @@ or a generated file is out of date. Node 22+, no dependencies.
 
 Keep one plugin per product area, so people can install read-only help
 without also granting tools that change their events.
+
+### Publishing to ChatGPT
+
+ChatGPT takes the same Agent Plugins package as a ZIP. Its settings live under
+`extensions["com.openai"]`:
+
+- **`plugin.json`:**
+  - `interface`: the directory listing (name, descriptions, links, icons in `assets/`)
+  - `review.test_cases`: exactly 5 positive and 3 negative cases
+  - `review.demo_recording_url`
+  - `publication`
+- **`mcp.json`:** each server's `auth`. VBO servers use OAuth with dynamic client registration.
+
+`check` lists anything a submission still needs. When nothing is missing:
+
+```bash
+node scripts/plugins.mjs pack vbo-help
+```
+
+writes `dist/vbo-help-<version>-chatgpt.zip` (`plugin.json`, `mcp.json`,
+`skills/`, `assets/` at the ZIP root). Then, at
+[platform.openai.com/plugins](https://platform.openai.com/plugins):
+
+1. **Upload new or existing plugin** under the verified VBO Tickets, Inc.
+   developer identity, and fix anything validation reports.
+2. **MCPs → Connect:** set `OPENAI_APPS_CHALLENGE` on the help center to the
+   token shown, deploy, and connect again. Then **Scan Tools**.
+3. **Review details:** add the reviewer's Event Manager test account. It must
+   sign in with a username and password: no MFA and no email codes. Never put
+   credentials in this repository.
+4. **Submit for review.** After approval, press **Publish**.
+
+Changes to the server's tools reach ChatGPT on OpenAI's daily scan (or
+**Rescan**). Changes to the listing, skills or test cases need a new ZIP and
+another review.
 
 ### Releasing
 

@@ -18,5 +18,26 @@
     "mcp"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "VBO Tickets Help",
+    "shortDescription": "Search VBO Tickets help docs",
+    "longDescription": "Get answers about running your box office on VBO Tickets, straight from the official VBO Tickets help center.\n\nAsk how to set up events and performances, seating charts, ticket types and pricing, promo codes, season tickets and subscriptions, orders, refunds and exchanges, reports, and the rest of the Event Manager. VBO Tickets Help searches the help center, reads the relevant articles in full, and answers with the steps and screen names the articles use, linking each source so you can check the details.\n\nSign in with your VBO Tickets Event Manager account. VBO Tickets Help only reads documentation: it can't see or change your events, orders, patrons or settings.",
+    "developerName": "VBO Tickets, Inc.",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://www.vbotickets.com",
+    "supportURL": "https://help.vbotickets.com",
+    "privacyPolicyURL": "https://www.vbotickets.com/privacy-policy",
+    "termsOfServiceURL": "https://www.vbotickets.com/terms-of-use",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/icon.png",
+    "defaultPrompt": [
+      "How do I refund an order in VBO Tickets?",
+      "How do I set up season tickets?",
+      "How do promo codes work in VBO Tickets?"
+    ]
+  }
 }
